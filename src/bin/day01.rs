@@ -1,21 +1,13 @@
-use std::io::{self, Read};
 use std::collections::HashMap;
+use advent_of_code_2026::input;
 
 
 /// --- Day 1: Dusty Shed ---
 
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Read the entire input from stdin into a string
-    let mut input = String::new();
-    io::stdin().read_to_string(&mut input)?;
-
     // Parse the input into a vector of numbers
-    let mut numbers: Vec<i64> = Vec::new();
-    for line in input.lines() {
-        let number: i64 = line.trim().parse()?;
-        numbers.push(number);
-    }
+    let numbers = input::read_multi_line_sequence_numbers(std::io::stdin().lock())?;
     let counts = counts_from_numbers(&numbers);
 
     let top_three = top_three_product(&counts);

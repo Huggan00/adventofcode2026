@@ -1,4 +1,4 @@
-use advent_of_code_2026::input::read_sequence;
+use advent_of_code_2026::input::read_single_line_sequence;
 use std::{collections::HashMap};
 
 /*
@@ -7,6 +7,8 @@ use std::{collections::HashMap};
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
 
 obbvb
+
+rybryb -> rrbbyy
 
 */
 
@@ -17,22 +19,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => return Err("Usage: day02 [--bench]".into()),
     };
 
-    let sequence = read_sequence(std::io::stdin().lock())?;
+    let sequence = read_single_line_sequence(std::io::stdin().lock())?;
 
     println!("Part 1 (naive): {}", part_one_traversal(&sequence));
     println!("Part 1 (hashmap): {}", part_one_hash(&sequence));
-    // println!("Part 1 (calculation): {}", part_one_step_calc(&sequence));
+    println!("Part 1 (calculation): {}", part_one_step_calc(&sequence));
 
-    // println!("Part 2 (sorted): {}", part_two_sort(&sequence));
-    // println!("Part 2 (count): {}", part_two_sum(&sequence));
+    println!("Part 2 (sorted): {}", part_two_sort(&sequence));
+    println!("Part 2 (count): {}", part_two_sum(&sequence));
 
     if benchmark {
         println!("\nAverage time per run (10,000 runs):");
         benchmark_solution("Part 1 traversal", part_one_traversal, &sequence);
         benchmark_solution("Part 1 lookup", part_one_hash, &sequence);
-        // benchmark_solution("Part 1 calculation", part_one_step_calc, &sequence);
-        // benchmark_solution("Part 2 sort", part_two_sort, &sequence);
-        // benchmark_solution("Part 2 count", part_two_sum, &sequence);
+        benchmark_solution("Part 1 calculation", part_one_step_calc, &sequence);
+        benchmark_solution("Part 2 sort", part_two_sort, &sequence);
+        benchmark_solution("Part 2 count", part_two_sum, &sequence);
     }
 
     Ok(())
@@ -61,11 +63,13 @@ fn part_one_traversal(sequence: &str) -> usize {
 fn part_one_hash(sequence: &str) -> usize {
     let step_lookup = calculate_step_lookup();
 
-    let chars = std::iter::once('r').chain(sequence.chars());
+    let chars: Vec<_> = std::iter::once('r').chain(sequence.chars()).collect();
 
     let mut total_steps = 0;
 
-    for (from, to) in chars.clone().zip(chars.skip(1)) {
+    for window in chars.windows(2) { // windows
+        let from = window[0];
+        let to = window[1];
         total_steps += step_lookup[&(from, to)];
     }
 
@@ -97,10 +101,13 @@ fn part_two_sort(sequence: &str) -> usize {
     let sorted_sequence = sort_sequence(&sequence);
     let step_lookup = calculate_step_lookup();
 
+    let chars: Vec<_> = std::iter::once('r').chain(sorted_sequence.chars()).collect();
+
     let mut total_steps = 0;
 
-    let chars_b = std::iter::once('r').chain(sorted_sequence.chars());
-    for (from, to) in chars_b.clone().zip(chars_b.skip(1)) {
+    for window in chars.windows(2) {
+        let from = window[0];
+        let to = window[1];
         total_steps += step_lookup[&(from, to)];
     }
 
